@@ -1,0 +1,515 @@
+{% extends 'jeu/base.html' %}
+{% load static %}
+
+{% block title %}Classement - Jeu de Dames{% endblock %}
+
+{% block extra_css %}
+<link rel="stylesheet" href="{% static 'css/classement.css' %}">
+{% endblock %}
+
+{% block content %}
+<div class="container py-4">
+    <div class="row">
+        <div class="col-12">
+            <div class="card shadow-sm mb-4">
+                <div class="card-header bg-primary text-white d-flex justify-content-between align-items-center">
+                    <h1 class="h4 mb-0">Classement des joueurs</h1>
+                    <div class="d-flex">
+                        <div class="input-group input-group-sm ms-2 search-container">
+                            <span class="input-group-text bg-white"><i class="bi bi-search"></i></span>
+                            <input type="text" 
+       id="searchPlayer" 
+       class="form-control" 
+       placeholder="Rechercher un joueur..."
+       aria-label="Rechercher un joueur">
+                        </div>
+                        <div class="dropdown ms-2">
+                            <button class="btn btn-sm btn-outline-light dropdown-toggle" 
+                                    type="button" 
+                                    id="classementFilter" 
+                                    data-bs-toggle="dropdown" 
+                                    aria-expanded="false" 
+                                    aria-haspopup="true"
+                                    aria-label="Options de tri">
+                                <i class="bi bi-funnel" aria-hidden="true"></i> Trier par
+                            </button>
+                            <ul class="dropdown-menu dropdown-menu-end" aria-labelledby="classementFilter">
+                                <li><a class="dropdown-item filter-option active" href="#" data-sort="victoires" data-order="desc">
+                                    <i class="bi bi-trophy-fill me-2"></i>Victoires (décroissant)
+                                </a></li>
+                                <li><a class="dropdown-item filter-option" href="#" data-sort="ratio" data-order="desc">
+                                    <i class="bi bi-graph-up-arrow me-2"></i>Ratio victoires/parties
+                                </a></li>
+                                <li><a class="dropdown-item filter-option" href="#" data-sort="total_parties" data-order="desc">
+                                    <i class="bi bi-controller me-2"></i>Nombre de parties
+                                </a></li>
+                                <li><a class="dropdown-item filter-option" href="#" data-sort="date_joined" data-order="desc">
+                                    <i class="bi bi-arrow-clockwise me-2"></i>Joueurs récents
+                                </a></li>
+                                <li><hr class="dropdown-divider"></li>
+                                <li><a class="dropdown-item filter-option" href="#" data-sort="username" data-order="asc">
+                                    <i class="bi bi-sort-alpha-down me-2"></i>Ordre alphabétique (A-Z)
+                                </a></li>
+                            </ul>
+                        </div>
+                    </div>
+                </div>
+                <div class="card-body">
+                    <div class="d-flex justify-content-between align-items-center mb-3">
+                        <div class="d-flex align-items-center">
+                            <div class="btn-group btn-group-sm me-3" role="group" aria-label="Affichage">
+                                <button type="button" class="btn btn-outline-secondary active" data-view="table" aria-pressed="true" title="Vue tableau">
+                                    <i class="bi bi-list-ul" aria-hidden="true"></i> <span class="visually-hidden">Vue </span>Liste
+                                </button>
+                                <button type="button" class="btn btn-outline-secondary" data-view="grid" aria-pressed="false" title="Vue grille">
+                                    <i class="bi bi-grid-3x3" aria-hidden="true"></i> <span class="visually-hidden">Vue </span>Grille
+                                </button>
+                            </div>
+                            <div class="form-check form-switch">
+                                <input class="form-check-input" type="checkbox" id="showOnlyOnline" role="switch" 
+                                       title="Afficher uniquement les joueurs en ligne"
+                                       aria-label="Afficher uniquement les joueurs en ligne">
+                                <label class="form-check-label small" for="showOnlyOnline">En ligne uniquement</label>
+                            </div>
+                        </div>
+                        <div class="text-muted small">
+                            Affichage <span id="showing-count">1-{{ page_obj|length }}</span> sur <span id="total-count">{{ page_obj.paginator.count }}</span> joueurs
+                        </div>
+                    </div>
+
+                    <!-- Vue Tableau -->
+                    <div id="tableView">
+                        <div class="table-responsive">
+                            <table class="table table-hover align-middle" id="classementTable">
+                                <thead class="table-light">
+                                    <tr>
+                                        <th scope="col" width="60">#</th>
+                                        <th scope="col" width="60"></th>
+                                        <th scope="col" class="sortable" data-sort="username">Joueur <i class="bi bi-arrow-down-up"></i></th>
+                                        <th scope="col" class="text-center sortable" data-sort="victoires">Victoires <i class="bi bi-arrow-down-up"></i></th>
+                                        <th scope="col" class="text-center sortable" data-sort="defaites">Défaites <i class="bi bi-arrow-down-up"></i></th>
+                                        <th scope="col" class="text-center sortable" data-sort="egalites">Égalités <i class="bi bi-arrow-down-up"></i></th>
+                                        <th scope="col" class="text-center sortable" data-sort="total_parties">Parties <i class="bi bi-arrow-down-up"></i></th>
+                                        <th scope="col" class="text-center sortable" data-sort="ratio">Ratio <i class="bi bi-arrow-down-up"></i></th>
+                                        <th scope="col" class="text-center sortable" data-sort="date_joined">Inscrit le <i class="bi bi-arrow-down-up"></i></th>
+                                    </tr>
+                                </thead>
+                                <tbody id="playersTableBody">
+                                    {% for joueur in page_obj %}
+                                    <tr class="align-middle player-row" 
+                                        data-username="{{ joueur.user.username|lower }}" 
+                                        data-online="{{ joueur.user.is_online|yesno:'true,false' }}"
+                                        data-victoires="{{ joueur.victoires }}"
+                                        data-defaites="{{ joueur.defaites }}"
+                                        data-egalites="{{ joueur.egalites }}"
+                                        data-total_parties="{{ joueur.total_parties }}"
+                                        data-ratio="{{ joueur.ratio|default:0 }}"
+                                        data-date_joined="{{ joueur.user.date_joined|date:'U' }}">
+                                        <th scope="row" class="text-muted ranking">{{ forloop.counter0|add:page_obj.start_index }}</th>
+                                        <td>
+                                            <div class="position-relative">
+                                                <img src="{% if joueur.avatar %}{{ joueur.avatar.url }}{% else %}{% static 'img/default-avatar.png' %}{% endif %}" 
+                                                     class="rounded-circle border" width="40" height="40" 
+                                                     alt="{{ joueur.user.username }}" 
+                                                     title="{{ joueur.user.username }}"
+                                                     loading="lazy">
+                                                {% if joueur.user.is_online %}
+                                                <span class="position-absolute bottom-0 end-0 p-1 bg-success border border-light rounded-circle" 
+                                                      title="En ligne" data-bs-toggle="tooltip" data-bs-placement="top">
+                                                    <span class="visually-hidden">En ligne</span>
+                                                </span>
+                                                {% endif %}
+                                            </div>
+                                        </td>
+                                        <td>
+                                            <a href="{% url 'profil' joueur.user.username %}" class="text-decoration-none text-dark fw-bold d-flex align-items-center">
+                                                <span class="me-2">{{ joueur.user.username }}</span>
+                                                {% if joueur.user == request.user %}
+                                                <span class="badge bg-primary me-1">Vous</span>
+                                                {% endif %}
+                                                {% if joueur.user.is_staff %}
+                                                <span class="badge bg-danger" title="Administrateur" data-bs-toggle="tooltip">
+                                                    <i class="bi bi-star-fill"></i>
+                                                </span>
+                                                {% endif %}
+                                            </a>
+                                        </td>
+                                        <td class="text-center">
+                                            <span class="fw-bold text-success">{{ joueur.victoires }}</span>
+                                        </td>
+                                        <td class="text-center">
+                                            <span class="text-danger">{{ joueur.defaites }}</span>
+                                        </td>
+                                        <td class="text-center">
+                                            <span class="text-muted">{{ joueur.egalites }}</span>
+                                        </td>
+                                        <td class="text-center">
+                                            <span class="fw-bold">{{ joueur.total_parties }}</span>
+                                        </td>
+                                        <td class="text-center">
+                                            {% if joueur.total_parties > 0 %}
+<div class="d-flex align-items-center justify-content-center">
+    {% with ratio=joueur.ratio|default:0 %}
+    {% with ratio_percent=ratio|floatformat:1|stringformat:"s"|add:"%" %}
+    <div class="progress ratio-progress me-2 progress-bar-container">
+        <div class="progress-bar bg-{{ ratio|get_ratio_color }} progress-bar-width-{{ ratio|floatformat:0 }}" 
+             role="progressbar" 
+             aria-valuetext="{{ ratio_percent }} de victoires"
+             aria-label="Taux de victoires: {{ ratio_percent }}">
+            <span class="visually-hidden">{{ ratio_percent }} de victoires</span>
+        </div>
+    </div>
+    <span class="small text-muted" aria-hidden="true">{{ ratio_percent }}</span>
+    {% endwith %}
+    {% endwith %}
+</div>
+{% else %}
+<span class="text-muted">-</span>
+{% endif %}
+                                        </td>
+                                        <td class="text-center">
+                                            <span class="small text-muted" 
+      data-bs-toggle="tooltip" 
+      data-bs-placement="top"
+      title="Inscrit le {{ joueur.user.date_joined|date:'d/m/Y à H:i' }}">
+    {{ joueur.user.date_joined|timesince }}
+</span>
+                                        </td>
+                                    </tr>
+                                    {% empty %}
+                                    <tr>
+                                        <td colspan="9" class="text-center py-5">
+                                            <div class="text-muted">
+                                                <i class="bi bi-emoji-frown display-4 d-block mb-3"></i>
+                                                Aucun joueur trouvé
+                                            </div>
+                                        </td>
+                                    </tr>
+                                    {% endfor %}
+                                </tbody>
+                            </table>
+                        </div>
+                    </div>
+
+                    <!-- Vue Grille -->
+                    <div id="gridView" class="d-none">
+                        <div class="row g-3" id="playersGrid">
+                            {% for joueur in page_obj %}
+                            <div class="col-md-6 col-lg-4 col-xl-3 player-card" 
+                                 data-username="{{ joueur.user.username|lower }}" 
+                                 data-online="{{ joueur.user.is_online|yesno:'true,false' }}"
+                                 data-victoires="{{ joueur.victoires }}"
+                                 data-ratio="{{ joueur.ratio|default:0 }}">
+                                <div class="card h-100 border-0 shadow-sm">
+                                    <div class="card-body text-center">
+                                        <div class="position-relative d-inline-block mb-3">
+                                            <img src="{% if joueur.avatar %}{{ joueur.avatar.url }}{% else %}{% static 'img/default-avatar.png' %}{% endif %}" 
+                                                 class="rounded-circle border mb-2" width="80" height="80" 
+                                                 alt="{{ joueur.user.username }}" 
+                                                 title="{{ joueur.user.username }}"
+                                                 loading="lazy">
+                                            {% if joueur.user.is_online %}
+                                            <span class="position-absolute bottom-0 end-0 p-1 bg-success border border-light rounded-circle" 
+                                                  title="En ligne" data-bs-toggle="tooltip" data-bs-placement="top">
+                                                <span class="visually-hidden">En ligne</span>
+                                            </span>
+                                            {% endif %}
+                                            <div class="position-absolute top-0 start-50 translate-middle-x">
+                                                <span class="badge bg-primary rounded-pill">#{{ forloop.counter0|add:page_obj.start_index }}</span>
+                                            </div>
+                                        </div>
+                                        
+                                        <h5 class="mb-1">
+                                            <a href="{% url 'profil' joueur.user.username %}" class="text-decoration-none">
+                                                {{ joueur.user.username }}
+                                            </a>
+                                            {% if joueur.user == request.user %}
+                                            <span class="badge bg-primary">Vous</span>
+                                            {% endif %}
+                                        </h5>
+                                        
+                                        <p class="text-muted small mb-2">
+                                            Inscrit {{ joueur.user.date_joined|timesince }}
+                                        </p>
+                                        
+                                        <div class="d-flex justify-content-center gap-3 mb-3">
+                                            <div>
+                                                <div class="h5 mb-0 text-success">{{ joueur.victoires }}</div>
+                                                <small class="text-muted">Victoires</small>
+                                            </div>
+                                            <div>
+                                                <div class="h5 mb-0">{{ joueur.total_parties }}</div>
+                                                <small class="text-muted">Parties</small>
+                                            </div>
+                                            <div>
+                                                <div class="h5 mb-0">{{ joueur.ratio|default:0|floatformat:0 }}%</div>
+                                                <small class="text-muted">Ratio</small>
+                                            </div>
+                                        </div>
+                                        
+                                        {% if joueur.total_parties > 0 %}
+                                        <div class="progress mb-2" style="height: 6px;">
+                                            <div class="progress-bar bg-{{ joueur.ratio|default:0|get_ratio_color }}" 
+                                                 role="progressbar" 
+                                                 style="width: {{ joueur.ratio|default:0 }}%" 
+                                                 aria-valuenow="{{ joueur.ratio|default:0 }}" 
+                                                 aria-valuemin="0" 
+                                                 aria-valuemax="100"
+                                                 title="{{ joueur.ratio|default:0|floatformat:1 }}% de victoires"
+                                                 data-bs-toggle="tooltip">
+                                            </div>
+                                        </div>
+                                        {% endif %}
+                                    </div>
+                                    <div class="card-footer bg-transparent border-top-0 pt-0">
+                                        <a href="{% url 'profil' joueur.user.username %}" class="btn btn-sm btn-outline-primary w-100">
+                                            Voir le profil
+                                        </a>
+                                    </div>
+                                </div>
+                            </div>
+                            {% endfor %}
+                        </div>
+                    </div>
+                    
+                    <!-- Pagination -->
+                    {% if page_obj.paginator.num_pages > 1 %}
+                    <nav aria-label="Pagination" class="mt-4">
+                        <ul class="pagination justify-content-center">
+                            <li class="page-item{% if not page_obj.has_previous %} disabled{% endif %}">
+                                <a class="page-link" href="{% if page_obj.has_previous %}?page=1{% else %}#{% endif %}" 
+                                   aria-label="Première page"
+                                   {% if not page_obj.has_previous %}tabindex="-1" aria-disabled="true"{% endif %}>
+                                    <span class="visually-hidden">Première page</span>
+                                    <span aria-hidden="true">&laquo;&laquo;</span>
+                                </a>
+                            </li>
+                            <li class="page-item{% if not page_obj.has_previous %} disabled{% endif %}">
+                                <a class="page-link" href="{% if page_obj.has_previous %}?page={{ page_obj.previous_page_number }}{% else %}#{% endif %}" 
+                                   aria-label="Page précédente"
+                                   {% if not page_obj.has_previous %}tabindex="-1" aria-disabled="true"{% endif %}>
+                                    <span class="visually-hidden">Précédent</span>
+                                    <span aria-hidden="true">&laquo;</span>
+                                </a>
+                            </li>
+                            {% for num in page_obj.paginator.page_range %}
+                                {% if page_obj.number == num %}
+                                <li class="page-item active" aria-current="page">
+                                    <span class="page-link">{{ num }}</span>
+                                </li>
+                                {% elif num > page_obj.number|add:'-3' and num < page_obj.number|add:'3' or num <= 3 or num > page_obj.paginator.num_pages|add:'-3' %}
+                                <li class="page-item">
+                                    <a class="page-link" href="?page={{ num }}">{{ num }}</a>
+                                </li>
+                                {% elif num == page_obj.number|add:'-3' or num == page_obj.number|add:'3' %}
+                                <li class="page-item disabled">
+                                    <span class="page-link">...</span>
+                                </li>
+                                {% endif %}
+                            {% endfor %}
+                            
+                            {% if page_obj.has_next %}
+                            <li class="page-item">
+                                <a class="page-link" href="?page={{ page_obj.next_page_number }}" aria-label="Page suivante"
+                                   {% if not page_obj.has_next %}tabindex="-1" aria-disabled="true"{% endif %}>
+                                    <span class="visually-hidden">Suivant</span>
+                                    <span aria-hidden="true">&raquo;</span>
+                                </a>
+                            </li>
+                            <li class="page-item">
+                                <a class="page-link" href="?page={{ page_obj.paginator.num_pages }}" aria-label="Dernière page"
+                                   {% if not page_obj.has_next %}tabindex="-1" aria-disabled="true"{% endif %}>
+                                    <span class="visually-hidden">Dernière page</span>
+                                    <span aria-hidden="true">&raquo;&raquo;</span>
+                                </a>
+                            </li>
+                            {% else %}
+                            <li class="page-item disabled">
+                                <span class="page-link">&raquo;</span>
+                            </li>
+                            <li class="page-item disabled">
+                                <span class="page-link">&raquo;&raquo;</span>
+                            </li>
+                            {% endif %}
+                        </ul>
+                    </nav>
+                    {% endif %}
+                </div>
+            </div>
+            
+            <!-- Statistiques globales -->
+            <div class="row">
+                <div class="col-md-4 mb-4">
+                    <div class="card h-100 border-0 shadow-sm">
+                        <div class="card-body text-center">
+                            <div class="display-4 text-primary mb-2">{{ stats.total_joueurs }}</div>
+                            <div class="text-muted">Joueurs inscrits</div>
+                        </div>
+                    </div>
+                </div>
+                <div class="col-md-4 mb-4">
+                    <div class="card h-100 border-0 shadow-sm">
+                        <div class="card-body text-center">
+                            <div class="display-4 text-success mb-2">{{ stats.total_parties_jouees }}</div>
+                            <div class="text-muted">Parties jouées</div>
+                        </div>
+                    </div>
+                </div>
+                <div class="col-md-4 mb-4">
+                    <div class="card h-100 border-0 shadow-sm">
+                        <div class="card-body text-center">
+                            <div class="display-4 text-info mb-2">{{ stats.joueurs_connectes }}</div>
+                            <div class="text-muted">Joueurs en ligne</div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block scripts %}
+<script>
+document.addEventListener('DOMContentLoaded', function() {
+    // Gestion du filtre du classement
+    const filterOptions = document.querySelectorAll('.filter-option');
+    
+    filterOptions.forEach(option => {
+        option.addEventListener('click', function(e) {
+            e.preventDefault();
+            const filter = this.getAttribute('data-filter');
+            
+            // Mettre à jour l'interface
+            filterOptions.forEach(opt => opt.classList.remove('active'));
+            this.classList.add('active');
+            
+            // Mettre à jour l'URL sans recharger la page
+            const url = new URL(window.location.href);
+            url.searchParams.set('tri', filter);
+            window.history.pushState({}, '', url);
+            
+            // Trier le tableau (simulation côté client)
+            trierTableau(filter);
+        });
+    });
+    
+    // Fonction pour trier le tableau
+    function trierTableau(critere) {
+        const tbody = document.querySelector('#classementTable tbody');
+        const lignes = Array.from(tbody.querySelectorAll('tr'));
+        
+        // Trier les lignes en fonction du critère
+        lignes.sort((a, b) => {
+            let valeurA, valeurB;
+            
+            switch(critere) {
+                case 'victoires':
+                    valeurA = parseInt(a.cells[2].textContent);
+                    valeurB = parseInt(b.cells[2].textContent);
+                    return valeurB - valeurA;
+                    
+                case 'ratio':
+                    valeurA = parseFloat(a.cells[6].textContent) || 0;
+                    valeurB = parseFloat(b.cells[6].textContent) || 0;
+                    return valeurB - valeurA;
+                    
+                case 'parties':
+                    valeurA = parseInt(a.cells[5].textContent);
+                    valeurB = parseInt(b.cells[5].textContent);
+                    return valeurB - valeurA;
+                    
+                case 'recent':
+                    // Pour un tri par date d'inscription, on devrait recharger la page
+                    // car les dates ne sont pas dans le DOM dans un format facilement triable
+                    window.location.href = '?tri=recent';
+                    return 0;
+                    
+                default:
+                    return 0;
+            }
+        });
+        
+        // Réorganiser les lignes du tableau
+        lignes.forEach((ligne, index) => {
+            // Mettre à jour le numéro de classement
+            ligne.cells[0].textContent = index + 1;
+            tbody.appendChild(ligne);
+        });
+    }
+    
+    // Vérifier s'il y a un paramètre de tri dans l'URL
+    const urlParams = new URLSearchParams(window.location.search);
+    const tri = urlParams.get('tri');
+    
+    if (tri) {
+        // Activer l'option de filtre correspondante
+        const optionActive = document.querySelector(`.filter-option[data-filter="${tri}"]`);
+        if (optionActive) {
+            filterOptions.forEach(opt => opt.classList.remove('active'));
+            optionActive.classList.add('active');
+            
+            // Trier le tableau
+            trierTableau(tri);
+        }
+    }
+    
+    // Activer les tooltips
+    const tooltipTriggerList = [].slice.call(document.querySelectorAll('[data-bs-toggle="tooltip"]'));
+    tooltipTriggerList.map(function (tooltipTriggerEl) {
+        return new bootstrap.Tooltip(tooltipTriggerEl);
+    });
+});
+</script>
+
+<style>
+/* Style pour les lignes du tableau */
+.table-hover tbody tr {
+    transition: all 0.2s ease;
+}
+
+.table-hover tbody tr:hover {
+    background-color: rgba(13, 110, 253, 0.05);
+}
+
+/* Style pour le badge "Vous" */
+.badge {
+    font-size: 0.7em;
+    vertical-align: middle;
+}
+
+/* Style pour les cartes de statistiques */
+.card {
+    transition: transform 0.2s ease, box-shadow 0.2s ease;
+}
+
+.card:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 0.5rem 1rem rgba(0, 0, 0, 0.1) !important;
+}
+
+/* Style pour la pagination */
+.pagination .page-link {
+    color: #0d6efd;
+    border: none;
+    margin: 0 3px;
+    border-radius: 4px !important;
+}
+
+.pagination .page-item.active .page-link {
+    background-color: #0d6efd;
+    border-color: #0d6efd;
+}
+
+/* Style pour les indicateurs en ligne */
+.position-absolute {
+    width: 12px;
+    height: 12px;
+}
+
+/* Style pour les avatars */
+.rounded-circle {
+    object-fit: cover;
+}
+</style>
+{% endblock %}

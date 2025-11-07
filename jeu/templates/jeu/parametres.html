@@ -1,0 +1,319 @@
+{% extends 'jeu/base.html' %}
+{% load static %}
+
+{% block title %}Paramètres - Jeu de Dames{% endblock %}
+
+{% block content %}
+<div class="container mt-4">
+    <div class="row">
+        <div class="col-md-3">
+            <div class="card">
+                <div class="card-header bg-primary text-white">
+                    <h5 class="mb-0">Menu des paramètres</h5>
+                </div>
+                <div class="list-group list-group-flush">
+                    <a href="#compte" class="list-group-item list-group-item-action active" data-bs-toggle="tab">
+                        <i class="bi bi-person"></i> Compte
+                    </a>
+                    <a href="#notifications" class="list-group-item list-group-item-action" data-bs-toggle="tab">
+                        <i class="bi bi-bell"></i> Notifications
+                    </a>
+                    <a href="#apparence" class="list-group-item list-group-item-action" data-bs-toggle="tab">
+                        <i class="bi bi-brightness-high"></i> Apparence
+                    </a>
+                    <a href="#securite" class="list-group-item list-group-item-action" data-bs-toggle="tab">
+                        <i class="bi bi-shield-lock"></i> Sécurité
+                    </a>
+                </div>
+            </div>
+        </div>
+        
+        <div class="col-md-9">
+            <div class="card">
+                <div class="card-body">
+                    <div class="tab-content">
+                        <!-- Onglet Compte -->
+                        <div class="tab-pane fade show active" id="compte">
+                            <h4 class="mb-4">Informations du compte</h4>
+                            <form id="compteForm">
+                                <div class="row mb-3">
+                                    <div class="col-md-6">
+                                        <label for="username" class="form-label">Nom d'utilisateur</label>
+                                        <input type="text" class="form-control" id="username" value="{{ user.username }}" disabled>
+                                    </div>
+                                    <div class="col-md-6">
+                                        <label for="email" class="form-label">Adresse email</label>
+                                        <input type="email" class="form-control" id="email" value="{{ user.email }}">
+                                    </div>
+                                </div>
+                                <div class="mb-3">
+                                    <label for="bio" class="form-label">À propos de moi</label>
+                                    <textarea class="form-control" id="bio" rows="3" placeholder="Décrivez-vous en quelques mots..."></textarea>
+                                </div>
+                                <button type="submit" class="btn btn-primary">Enregistrer les modifications</button>
+                            </form>
+                            
+                            <hr class="my-4">
+                            
+                            <h5 class="mb-3">Supprimer le compte</h5>
+                            <p class="text-muted">La suppression de votre compte est irréversible. Toutes vos données seront définitivement perdues.</p>
+                            <button class="btn btn-outline-danger" data-bs-toggle="modal" data-bs-target="#supprimerCompteModal">
+                                Supprimer mon compte
+                            </button>
+                        </div>
+                        
+                        <!-- Onglet Notifications -->
+                        <div class="tab-pane fade" id="notifications">
+                            <h4 class="mb-4">Préférences de notification</h4>
+                            <form id="notificationsForm">
+                                <div class="mb-3 form-check form-switch">
+                                    <input class="form-check-input" type="checkbox" id="notificationsEmail" checked>
+                                    <label class="form-check-label" for="notificationsEmail">Activer les notifications par email</label>
+                                </div>
+                                <div class="mb-3 form-check form-switch">
+                                    <input class="form-check-input" type="checkbox" id="notificationsSon" checked>
+                                    <label class="form-check-label" for="notificationsSon">Activer les sons de notification</label>
+                                </div>
+                                <div class="mb-3">
+                                    <label class="form-label">Fréquence des emails</label>
+                                    <select class="form-select" id="frequenceEmails">
+                                        <option value="immediat">Immédiatement</option>
+                                        <option value="quotidien" selected>Résumé quotidien</option>
+                                        <option value="hebdomadaire">Résumé hebdomadaire</option>
+                                    </select>
+                                </div>
+                                <button type="submit" class="btn btn-primary">Enregistrer les préférences</button>
+                            </form>
+                        </div>
+                        
+                        <!-- Onglet Apparence -->
+                        <div class="tab-pane fade" id="apparence">
+                            <h4 class="mb-4">Apparence</h4>
+                            <form id="apparenceForm">
+                                <div class="mb-3">
+                                    <label class="form-label">Thème</label>
+                                    <div class="form-check">
+                                        <input class="form-check-input" type="radio" name="theme" id="themeClair" value="clair">
+                                        <label class="form-check-label" for="themeClair">
+                                            <i class="bi bi-sun"></i> Clair
+                                        </label>
+                                    </div>
+                                    <div class="form-check">
+                                        <input class="form-check-input" type="radio" name="theme" id="themeSombre" value="sombre" checked>
+                                        <label class="form-check-label" for="themeSombre">
+                                            <i class="bi bi-moon"></i> Sombre
+                                        </label>
+                                    </div>
+                                    <div class="form-check">
+                                        <input class="form-check-input" type="radio" name="theme" id="themeSysteme" value="systeme">
+                                        <label class="form-check-label" for="themeSysteme">
+                                            <i class="bi bi-display"></i> Système
+                                        </label>
+                                    </div>
+                                </div>
+                                
+                                <div class="mb-3">
+                                    <label for="taillePolice" class="form-label">Taille de la police</label>
+                                    <select class="form-select" id="taillePolice">
+                                        <option value="petit">Petite</option>
+                                        <option value="moyen" selected>Moyenne</option>
+                                        <option value="grand">Grande</option>
+                                    </select>
+                                </div>
+                                
+                                <button type="submit" class="btn btn-primary">Appliquer</button>
+                            </form>
+                        </div>
+                        
+                        <!-- Onglet Sécurité -->
+                        <div class="tab-pane fade" id="securite">
+                            <h4 class="mb-4">Sécurité</h4>
+                            <form id="securiteForm">
+                                <div class="mb-3">
+                                    <label for="ancienMotDePasse" class="form-label">Ancien mot de passe</label>
+                                    <input type="password" class="form-control" id="ancienMotDePasse">
+                                </div>
+                                <div class="mb-3">
+                                    <label for="nouveauMotDePasse" class="form-label">Nouveau mot de passe</label>
+                                    <input type="password" class="form-control" id="nouveauMotDePasse">
+                                </div>
+                                <div class="mb-3">
+                                    <label for="confirmerMotDePasse" class="form-label">Confirmer le nouveau mot de passe</label>
+                                    <input type="password" class="form-control" id="confirmerMotDePasse">
+                                </div>
+                                <button type="submit" class="btn btn-primary">Mettre à jour le mot de passe</button>
+                            </form>
+                            
+                            <hr class="my-4">
+                            
+                            <h5 class="mb-3">Sécurité avancée</h5>
+                            <div class="mb-3 form-check form-switch">
+                                <input class="form-check-input" type="checkbox" id="authentification2fa">
+                                <label class="form-check-label" for="authentification2fa">Activer l'authentification à deux facteurs</label>
+                            </div>
+                            <p class="text-muted small">L'authentification à deux facteurs ajoute une couche de sécurité supplémentaire à votre compte.</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Modal de confirmation de suppression de compte -->
+<div class="modal fade" id="supprimerCompteModal" tabindex="-1" aria-labelledby="supprimerCompteModalLabel" aria-hidden="true">
+    <div class="modal-dialog">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h5 class="modal-title text-danger" id="supprimerCompteModalLabel">Confirmer la suppression</h5>
+                <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Fermer"></button>
+            </div>
+            <div class="modal-body">
+                <p>Êtes-vous sûr de vouloir supprimer définitivement votre compte ? Cette action est irréversible.</p>
+                <p class="text-danger">Toutes vos données, y compris vos parties et statistiques, seront définitivement perdues.</p>
+                <div class="mb-3">
+                    <label for="motDePasseSuppression" class="form-label">Entrez votre mot de passe pour confirmer</label>
+                    <input type="password" class="form-control" id="motDePasseSuppression" required>
+                </div>
+            </div>
+            <div class="modal-footer">
+                <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Annuler</button>
+                <button type="button" class="btn btn-danger" id="confirmerSuppression">Supprimer mon compte</button>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block scripts %}
+<script>
+// Gestion des formulaires
+const forms = {
+    compte: document.getElementById('compteForm'),
+    notifications: document.getElementById('notificationsForm'),
+    apparence: document.getElementById('apparenceForm'),
+    securite: document.getElementById('securiteForm')
+};
+
+// Charger les paramètres utilisateur
+function chargerParametres() {
+    fetch('/api/parametres/')
+        .then(response => response.json())
+        .then(data => {
+            // Mettre à jour le formulaire d'apparence
+            if (data.theme_sombre) {
+                document.getElementById('themeSombre').checked = true;
+            } else {
+                document.getElementById('themeClair').checked = true;
+            }
+            
+            // Mettre à jour les notifications
+            document.getElementById('notificationsEmail').checked = data.notifications_email;
+            document.getElementById('notificationsSon').checked = data.notifications_son;
+            
+            // Mettre à jour la langue
+            document.querySelector(`#langue option[value="${data.langue}"]`).selected = true;
+        })
+        .catch(error => console.error('Erreur lors du chargement des paramètres:', error));
+}
+
+// Sauvegarder les paramètres
+function sauvegarderParametres(formData, type) {
+    fetch('/api/parametres/', {
+        method: 'PATCH',
+        headers: {
+            'Content-Type': 'application/json',
+            'X-CSRFTTOKEN': '{{ csrf_token }}'
+        },
+        body: JSON.stringify(formData)
+    })
+    .then(response => response.json())
+    .then(data => {
+        if (data.success) {
+            showToast('Paramètres enregistrés avec succès', 'success');
+            
+            // Mettre à jour l'interface si nécessaire
+            if (type === 'apparence' && formData.theme_sombre !== undefined) {
+                document.body.setAttribute('data-bs-theme', formData.theme_sombre ? 'dark' : 'light');
+            }
+        } else {
+            throw new Error(data.error || 'Erreur lors de la sauvegarde');
+        }
+    })
+    .catch(error => {
+        console.error('Erreur:', error);
+        showToast('Erreur lors de la sauvegarde des paramètres', 'danger');
+    });
+}
+
+// Écouteurs d'événements pour les formulaires
+Object.entries(forms).forEach(([type, form]) => {
+    if (form) {
+        form.addEventListener('submit', function(e) {
+            e.preventDefault();
+            
+            const formData = new FormData(form);
+            const data = {};
+            
+            // Récupérer les données du formulaire
+            formData.forEach((value, key) => {
+                // Gérer les cases à cocher
+                if (form[key] && form[key].type === 'checkbox') {
+                    data[key] = form[key].checked;
+                } else {
+                    data[key] = value;
+                }
+            });
+            
+            // Appeler la fonction de sauvegarde appropriée
+            sauvegarderParametres(data, type);
+        });
+    }
+});
+
+// Gestion de la suppression de compte
+document.getElementById('confirmerSuppression').addEventListener('click', function() {
+    const password = document.getElementById('motDePasseSuppression').value;
+    
+    if (!password) {
+        alert('Veuillez entrer votre mot de passe pour confirmer la suppression.');
+        return;
+    }
+    
+    if (confirm('Êtes-vous absolument sûr de vouloir supprimer votre compte ? Cette action est irréversible.')) {
+        fetch('/api/supprimer-compte/', {
+            method: 'POST',
+            headers: {
+                'Content-Type': 'application/json',
+                'X-CSRFTTOKEN': '{{ csrf_token }}'
+            },
+            body: JSON.stringify({ password: password })
+        })
+        .then(response => response.json())
+        .then(data => {
+            if (data.success) {
+                window.location.href = '/deconnexion/';
+            } else {
+                throw new Error(data.error || 'Erreur lors de la suppression du compte');
+            }
+        })
+        .catch(error => {
+            console.error('Erreur:', error);
+            alert('Erreur lors de la suppression du compte : ' + error.message);
+        });
+    }
+});
+
+// Fonction utilitaire pour afficher des notifications
+document.addEventListener('DOMContentLoaded', function() {
+    // Charger les paramètres utilisateur au chargement de la page
+    chargerParametres();
+    
+    // Activer les tooltips
+    const tooltipTriggerList = [].slice.call(document.querySelectorAll('[data-bs-toggle="tooltip"]'));
+    tooltipTriggerList.map(function (tooltipTriggerEl) {
+        return new bootstrap.Tooltip(tooltipTriggerEl);
+    });
+});
+</script>
+{% endblock %}

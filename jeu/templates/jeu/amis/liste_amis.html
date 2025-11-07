@@ -1,0 +1,105 @@
+{% extends 'jeu/amis/base_amis.html' %}
+{% load static %}
+
+{% block title %}Mes amis - Jeu de Dames{% endblock %}
+
+{% block amis_content %}
+<div class="card">
+    <div class="card-header bg-primary text-white">
+        <h5 class="mb-0">Mes amis</h5>
+    </div>
+    <div class="card-body">
+        {% if amis %}
+        <div class="table-responsive">
+            <table class="table table-hover">
+                <thead>
+                    <tr>
+                        <th>Joueur</th>
+                        <th>Statut</th>
+                        <th>Dernière connexion</th>
+                        <th>Actions</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for ami in amis %}
+                    <tr>
+                        <td>
+                            <div class="d-flex align-items-center">
+                                <img src="{{ ami.avatar_url }}" alt="{{ ami.username }}" class="rounded-circle me-2" width="40" height="40">
+                                <div>
+                                    <a href="{% url 'profil_public' ami.username %}" class="fw-bold text-decoration-none">{{ ami.username }}</a>
+                                    <div class="small text-muted">Membre depuis {{ ami.date_joined|date:"d/m/Y" }}</div>
+                                </div>
+                            </div>
+                        </td>
+                        <td>
+                            {% if ami.is_online %}
+                            <span class="badge bg-success">En ligne</span>
+                            {% else %}
+                            <span class="badge bg-secondary">Hors ligne</span>
+                            {% endif %}
+                        </td>
+                        <td>
+                            {% if ami.is_online %}
+                            Maintenant
+                            {% else %}
+                            {{ ami.last_login|timesince }}
+                            {% endif %}
+                        </td>
+                        <td>
+                            <div class="btn-group btn-group-sm">
+                                <a href="{% url 'creer_partie_contre_ami' ami.id %}" class="btn btn-outline-primary" title="Défier">
+                                    <i class="bi bi-joystick"></i>
+                                </a>
+                                <a href="{% url 'envoyer_message' ami.username %}" class="btn btn-outline-info" title="Envoyer un message">
+                                    <i class="bi bi-chat-dots"></i>
+                                </a>
+                                <button type="button" class="btn btn-outline-danger" 
+                                        data-bs-toggle="modal" data-bs-target="#supprimerAmiModal{{ ami.id }}"
+                                        title="Supprimer de mes amis">
+                                    <i class="bi bi-person-dash"></i>
+                                </button>
+                            </div>
+                            
+                            <!-- Modal de confirmation de suppression -->
+                            <div class="modal fade" id="supprimerAmiModal{{ ami.id }}" tabindex="-1" aria-hidden="true">
+                                <div class="modal-dialog">
+                                    <div class="modal-content">
+                                        <div class="modal-header">
+                                            <h5 class="modal-title">Confirmer la suppression</h5>
+                                            <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Fermer"></button>
+                                        </div>
+                                        <div class="modal-body">
+                                            <p>Êtes-vous sûr de vouloir supprimer <strong>{{ ami.username }}</strong> de votre liste d'amis ?</p>
+                                        </div>
+                                        <div class="modal-footer">
+                                            <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Annuler</button>
+                                            <form action="{% url 'supprimer_ami' ami.id %}" method="post" class="d-inline">
+                                                {% csrf_token %}
+                                                <button type="submit" class="btn btn-danger">Supprimer</button>
+                                            </form>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                        </td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+        {% else %}
+        <div class="text-center py-5">
+            <div class="mb-3">
+                <i class="bi bi-people display-1 text-muted"></i>
+            </div>
+            <h4>Vous n'avez pas encore d'amis</h4>
+            <p class="text-muted">Recherchez des joueurs pour les ajouter à votre liste d'amis.</p>
+            <a href="{% url 'rechercher_joueur' %}" class="btn btn-primary">
+                <i class="bi bi-search me-1"></i> Rechercher des joueurs
+            </a>
+        </div>
+        {% endif %}
+    </div>
+</div>
+{% endblock %}

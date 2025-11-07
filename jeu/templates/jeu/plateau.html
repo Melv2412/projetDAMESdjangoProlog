@@ -1,0 +1,187 @@
+{% extends 'jeu/base.html' %}
+
+{% block title %}Jeu de Dames en Ligne{% endblock %}
+
+{% block content %}
+<div class="row">
+    <div class="col-md-8">
+        <div class="card mb-4">
+            <div class="card-header">
+                <h2>Jeu de Dames en Ligne</h2>
+            </div>
+            <div class="card-body">
+                <div id="jeu-container">
+                    <div id="plateau" class="game-board"></div>
+                    <div id="messages" class="mt-3">
+                        <div class="alert alert-info">
+                            <p>Pour commencer, créez une partie ou rejoignez-en une existante.</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+    
+    <div class="col-md-4">
+        <div class="card mb-4">
+            <div class="card-header">
+                <h3>Parties en cours</h3>
+            </div>
+            <div class="card-body">
+                <button id="creerPartie" class="btn btn-primary w-100 mb-3">Créer une partie</button>
+                <div class="input-group mb-3">
+                    <input type="text" id="codePartie" class="form-control" placeholder="Code de la partie">
+                    <button id="rejoindrePartie" class="btn btn-secondary">Rejoindre</button>
+                </div>
+                <div id="listeParties" class="list-group">
+                    <!-- Les parties disponibles seront ajoutées ici par JavaScript -->
+                </div>
+            </div>
+        </div>
+        
+        <div class="card">
+            <div class="card-header">
+                <h3>Chat</h3>
+            </div>
+            <div class="card-body p-0">
+                <div id="messages-chat" class="chat-messages p-3">
+                    <!-- Les messages de chat seront ajoutés ici -->
+                </div>
+                <div class="input-group p-3 border-top">
+                    <input type="text" id="chat-message" class="form-control" placeholder="Votre message..." aria-label="Votre message">
+                    <button id="envoyerMessage" class="btn btn-primary" type="button" title="Envoyer le message">
+                        <span class="visually-hidden">Envoyer le message</span>
+                        <i class="bi bi-send"></i>
+                    </button>
+                </div>
+            </div>
+        </div>
+        
+        <div class="card">
+            <div class="card-header">
+                <h3>Nouvelle partie</h3>
+            </div>
+            <div class="card-body p-0">
+                <div id="plateau" class="game-board">
+                    <!-- Les messages de chat seront ajoutés ici -->
+                </div>
+                <div class="input-group p-3 border-top">
+                    <input type="text" id="message" class="form-control" placeholder="Votre message...">
+                    <button id="nouvelle-partie" class="btn btn-primary" title="Créer une nouvelle partie">Nouvelle partie</button>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Modals -->
+<div class="modal fade" id="finPartieModal" tabindex="-1">
+    <div class="modal-dialog">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h5 class="modal-title">Fin de la partie</h5>
+                <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+            </div>
+            <div class="modal-body" id="finPartieMessage">
+                <!-- Le message de fin de partie sera inséré ici -->
+            </div>
+            <div class="modal-footer">
+                <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Fermer</button>
+                <button type="button" class="btn btn-primary" id="rejouer">Rejouer</button>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block extra_css %}
+<style>
+    .game-board {
+        width: 100%;
+        max-width: 600px;
+        margin: 0 auto;
+        border: 2px solid #333;
+        box-shadow: 0 0 10px rgba(0, 0, 0, 0.5);
+    }
+    
+    .plateau {
+        width: 100%;
+        border-collapse: collapse;
+    }
+    
+    .plateau td {
+        position: relative;
+        width: 12.5%;
+        padding-bottom: 12.5%;
+        border: 1px solid #999;
+    }
+    
+    .plateau .blanc {
+        background-color: #f0d9b5;
+    }
+    
+    .plateau .noir {
+        background-color: #b58863;
+    }
+    
+    .piece {
+        position: absolute;
+        top: 5%;
+        left: 5%;
+        width: 90%;
+        height: 90%;
+        border-radius: 50%;
+        box-shadow: 1px 1px 3px rgba(0, 0, 0, 0.5);
+        cursor: pointer;
+        transition: transform 0.2s;
+    }
+    
+    .piece:hover {
+        transform: scale(1.1);
+    }
+    
+    .piece.b {
+        background: #333;
+        border: 2px solid #000;
+    }
+    
+    .piece.n {
+        background: #fff;
+        border: 2px solid #eee;
+    }
+    
+    .piece.dame {
+        border: 2px solid gold;
+    }
+    
+    .selectionnee {
+        box-shadow: 0 0 10px 5px rgba(255, 215, 0, 0.7) !important;
+    }
+    
+    #messages-chat {
+        background-color: #f8f9fa;
+    }
+    
+    .message-chat {
+        margin-bottom: 10px;
+        padding: 8px 12px;
+        border-radius: 5px;
+        background-color: #e9ecef;
+    }
+    
+    .message-chat .auteur {
+        font-weight: bold;
+        color: #0d6efd;
+    }
+    
+    .message-chat .date {
+        font-size: 0.8em;
+        color: #6c757d;
+    }
+</style>
+{% endblock %}
+
+{% block extra_js %}
+<script src="{% static 'js/jeu.js' %}"></script>
+<script src="{% static 'js/chat.js' %}"></script>
+{% endblock %}

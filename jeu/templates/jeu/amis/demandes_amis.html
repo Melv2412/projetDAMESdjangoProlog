@@ -1,0 +1,101 @@
+{% extends 'jeu/amis/base_amis.html' %}
+{% load static %}
+
+{% block title %}Demandes d'amis - Jeu de Dames{% endblock %}
+
+{% block amis_content %}
+<div class="row">
+    <!-- Demandes reçues -->
+    <div class="col-md-6 mb-4">
+        <div class="card h-100">
+            <div class="card-header bg-info text-white">
+                <h5 class="mb-0">Demandes reçues</h5>
+            </div>
+            <div class="card-body">
+                {% if demandes_recues %}
+                    {% for demande in demandes_recues %}
+                    <div class="d-flex align-items-center mb-3 pb-3 border-bottom">
+                        <img src="{{ demande.demandeur.profile.avatar_url }}" alt="{{ demande.demandeur.username }}" 
+                             class="rounded-circle me-3" width="50" height="50">
+                        <div class="flex-grow-1">
+                            <h6 class="mb-0">
+                                <a href="{% url 'profil_public' demande.demandeur.username %}" class="text-decoration-none">
+                                    {{ demande.demandeur.username }}
+                                </a>
+                            </h6>
+                            <small class="text-muted">Il y a {{ demande.date_demande|timesince }}</small>
+                        </div>
+                        <div class="btn-group">
+                            <form action="{% url 'accepter_demande_ami' demande.id %}" method="post" class="me-2">
+                                {% csrf_token %}
+                                <button type="submit" class="btn btn-sm btn-success" title="Accepter">
+                                    <i class="bi bi-check-lg"></i>
+                                </button>
+                            </form>
+                            <form action="{% url 'refuser_demande_ami' demande.id %}" method="post">
+                                {% csrf_token %}
+                                <button type="submit" class="btn btn-sm btn-danger" title="Refuser">
+                                    <i class="bi bi-x-lg"></i>
+                                </button>
+                            </form>
+                        </div>
+                    </div>
+                    {% endfor %}
+                {% else %}
+                    <div class="text-center py-4">
+                        <i class="bi bi-inbox text-muted display-6 mb-3"></i>
+                        <p class="text-muted mb-0">Aucune demande reçue</p>
+                    </div>
+                {% endif %}
+            </div>
+        </div>
+    </div>
+    
+    <!-- Demandes envoyées -->
+    <div class="col-md-6">
+        <div class="card h-100">
+            <div class="card-header bg-secondary text-white">
+                <h5 class="mb-0">Demandes envoyées</h5>
+            </div>
+            <div class="card-body">
+                {% if demandes_envoyees %}
+                    {% for demande in demandes_envoyees %}
+                    <div class="d-flex align-items-center mb-3 pb-3 border-bottom">
+                        <img src="{{ demande.destinataire.profile.avatar_url }}" alt="{{ demande.destinataire.username }}" 
+                             class="rounded-circle me-3" width="50" height="50">
+                        <div class="flex-grow-1">
+                            <h6 class="mb-0">
+                                <a href="{% url 'profil_public' demande.destinataire.username %}" class="text-decoration-none">
+                                    {{ demande.destinataire.username }}
+                                </a>
+                            </h6>
+                            <small class="text-muted">Envoyée il y a {{ demande.date_demande|timesince }}</small>
+                            {% if demande.statut == 'attente' %}
+                                <span class="badge bg-warning text-dark">En attente</span>
+                            {% elif demande.statut == 'accepte' %}
+                                <span class="badge bg-success">Acceptée</span>
+                            {% else %}
+                                <span class="badge bg-danger">Refusée</span>
+                            {% endif %}
+                        </div>
+                        {% if demande.statut == 'attente' %}
+                        <form action="{% url 'annuler_demande_ami' demande.id %}" method="post">
+                            {% csrf_token %}
+                            <button type="submit" class="btn btn-sm btn-outline-secondary" title="Annuler la demande">
+                                <i class="bi bi-x-lg"></i>
+                            </button>
+                        </form>
+                        {% endif %}
+                    </div>
+                    {% endfor %}
+                {% else %}
+                    <div class="text-center py-4">
+                        <i class="bi bi-send text-muted display-6 mb-3"></i>
+                        <p class="text-muted mb-0">Aucune demande envoyée</p>
+                    </div>
+                {% endif %}
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

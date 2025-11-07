@@ -1,0 +1,185 @@
+/* Styles pour la page d'accueil */
+
+/* Style de base pour le corps de la page */
+body {
+    background-color: #f8f9fa;
+    font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+}
+
+/* Style pour les cercles d'icônes */
+.icon-circle {
+    width: 80px;
+    height: 80px;
+    border-radius: 50%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    margin: 0 auto 1.5rem;
+}
+
+/* Style pour les cartes de jeu */
+.card {
+    border: none;
+    border-radius: 15px;
+    transition: transform 0.3s ease, box-shadow 0.3s ease;
+    height: 100%;
+}
+
+.card:hover {
+    transform: translateY(-5px);
+    box-shadow: 0 10px 20px rgba(0, 0, 0, 0.1) !important;
+}
+
+/* Style pour les boutons */
+.btn {
+    border-radius: 50px;
+    padding: 0.6rem 1.5rem;
+    font-weight: 500;
+    transition: all 0.3s ease;
+}
+
+.btn-lg {
+    padding: 0.8rem 2rem;
+}
+
+/* Style pour les titres */
+h1, h2, h3, h4, h5, h6 {
+    font-weight: 700;
+    color: #2c3e50;
+}
+
+/* Style pour les sections */
+.section {
+    padding: 4rem 0;
+}
+
+/* Style pour les icônes */
+.bi {
+    vertical-align: -0.125em;
+}
+
+/* Style pour les cartes d'étapes */
+.step-card {
+    background-color: #fff;
+    border-radius: 10px;
+    padding: 1.5rem;
+    height: 100%;
+    transition: all 0.3s ease;
+    border: 1px solid rgba(0, 0, 0, 0.05);
+}
+
+.step-card:hover {
+    background-color: #f8f9fa;
+    transform: translateY(-3px);
+}
+
+/* Style pour les couleurs de thème */
+.bg-primary {
+    background-color: #3498db !important;
+}
+
+.bg-success {
+    background-color: #2ecc71 !important;
+}
+
+.text-primary {
+    color: #3498db !important;
+}
+
+/* Style pour les boutons de connexion/inscription */
+.auth-buttons .btn {
+    min-width: 100px;
+    margin: 0 0.5rem;
+}
+
+/* Style pour la section d'accroche */
+.hero-section {
+    background: linear-gradient(135deg, #3498db 0%, #2c3e50 100%);
+    color: white;
+    padding: 5rem 0;
+    border-radius: 0 0 50% 50% / 20%;
+    margin-bottom: 3rem;
+}
+
+/* Style pour les cartes de fonctionnalités */
+.feature-card {
+    text-align: center;
+    padding: 2rem;
+    margin-bottom: 2rem;
+    background-color: white;
+    border-radius: 10px;
+    box-shadow: 0 5px 15px rgba(0, 0, 0, 0.05);
+    transition: all 0.3s ease;
+}
+
+.feature-card:hover {
+    transform: translateY(-5px);
+    box-shadow: 0 10px 25px rgba(0, 0, 0, 0.1);
+}
+
+.feature-icon {
+    font-size: 2.5rem;
+    margin-bottom: 1.5rem;
+    color: #3498db;
+}
+
+/* Style pour le pied de page */
+.footer {
+    background-color: #2c3e50;
+    color: white;
+    padding: 3rem 0;
+    margin-top: 5rem;
+}
+
+/* Style pour les liens du pied de page */
+.footer a {
+    color: rgba(255, 255, 255, 0.7);
+    text-decoration: none;
+    transition: color 0.3s ease;
+}
+
+.footer a:hover {
+    color: white;
+    text-decoration: none;
+}
+
+/* Style pour les réseaux sociaux */
+.social-links a {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 40px;
+    height: 40px;
+    border-radius: 50%;
+    background-color: rgba(255, 255, 255, 0.1);
+    color: white;
+    margin-right: 0.5rem;
+    transition: all 0.3s ease;
+}
+
+.social-links a:hover {
+    background-color: #3498db;
+    transform: translateY(-3px);
+}
+
+/* Style pour les écrans mobiles */
+@media (max-width: 768px) {
+    .hero-section {
+        padding: 3rem 0;
+        border-radius: 0 0 30% 30% / 10%;
+    }
+    
+    .section {
+        padding: 2rem 0;
+    }
+    
+    .card {
+        margin-bottom: 1.5rem;
+    }
+    
+    .auth-buttons .btn {
+        display: block;
+        width: 100%;
+        margin: 0.5rem 0;
+    }
+}

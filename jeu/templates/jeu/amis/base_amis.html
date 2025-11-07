@@ -1,0 +1,64 @@
+{% extends 'jeu/base.html' %}
+{% load static %}
+
+{% block title %}Amis - Jeu de Dames{% endblock %}
+
+{% block extra_css %}
+<link rel="stylesheet" href="{% static 'css/amis.css' %}">
+{% endblock %}
+
+{% block content %}
+<div class="container mt-4">
+    <div class="row">
+        <!-- Sidebar -->
+        <div class="col-md-3">
+            <div class="card mb-4">
+                <div class="card-header bg-primary text-white">
+                    <h5 class="mb-0">Menu Amis</h5>
+                </div>
+                <div class="list-group list-group-flush">
+                    <a href="{% url 'liste_amis' %}" class="list-group-item list-group-item-action {% if active_tab == 'amis' %}active{% endif %}">
+                        <i class="bi bi-people-fill me-2"></i>Mes amis
+                        <span class="badge bg-primary rounded-pill float-end">{{ nb_amis }}</span>
+                    </a>
+                    <a href="{% url 'demandes_amis' %}" class="list-group-item list-group-item-action {% if active_tab == 'demandes' %}active{% endif %}">
+                        <i class="bi bi-envelope-fill me-2"></i>Demandes reçues
+                        {% if nb_demandes > 0 %}
+                        <span class="badge bg-danger rounded-pill float-end">{{ nb_demandes }}</span>
+                        {% endif %}
+                    </a>
+                    <a href="{% url 'rechercher_joueur' %}" class="list-group-item list-group-item-action {% if active_tab == 'recherche' %}active{% endif %}">
+                        <i class="bi bi-search me-2"></i>Rechercher des joueurs
+                    </a>
+                </div>
+            </div>
+            
+            <div class="card">
+                <div class="card-header bg-info text-white">
+                    <h6 class="mb-0">Amis en ligne</h6>
+                </div>
+                <div class="card-body p-2">
+                    {% for ami in amis_online %}
+                    <div class="d-flex align-items-center mb-2">
+                        <span class="status-indicator bg-success"></span>
+                        <a href="{% url 'profil_public' ami.username %}" class="ms-2">{{ ami.username }}</a>
+                        <div class="ms-auto">
+                            <a href="{% url 'creer_partie_contre_ami' ami.id %}" class="btn btn-sm btn-outline-primary" title="Défier">
+                                <i class="bi bi-joystick"></i>
+                            </a>
+                        </div>
+                    </div>
+                    {% empty %}
+                    <p class="text-muted small mb-0">Aucun ami en ligne</p>
+                    {% endfor %}
+                </div>
+            </div>
+        </div>
+        
+        <!-- Main Content -->
+        <div class="col-md-9">
+            {% block amis_content %}{% endblock %}
+        </div>
+    </div>
+</div>
+{% endblock %}

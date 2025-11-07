@@ -1,0 +1,218 @@
+{% extends 'jeu/base.html' %}
+
+{% block title %}Jeu de Dames - Mode Local{% endblock %}
+
+{% block content %}
+<div class="row justify-content-center">
+    <div class="col-md-8">
+        <div class="card">
+            <div class="card-header">
+                <h2>Jeu de Dames - Mode Local</h2>
+            </div>
+            <div class="card-body text-center">
+                <div class="mb-4">
+                    <div id="plateau" class="game-board mx-auto"></div>
+                </div>
+                
+                <div class="controls mb-4">
+                    <div class="btn-group mb-3" role="group">
+                        <button id="nouvellePartie" class="btn btn-primary" title="Démarrer une nouvelle partie">Nouvelle Partie</button>
+                        <button id="annulerCoup" class="btn btn-warning" title="Annuler le dernier coup joué">Annuler le coup</button>
+                    </div>
+                    
+                    <div class="mb-3">
+                        <div class="form-check form-check-inline">
+                            <input class="form-check-input" type="radio" name="modeJeu" id="modePvP" value="pvp" checked>
+                            <label class="form-check-label" for="modePvP">Joueur vs Joueur</label>
+                        </div>
+                        <div class="form-check form-check-inline">
+                            <input class="form-check-input" type="radio" name="modeJeu" id="modePvE" value="pve">
+                            <label class="form-check-label" for="modePvE">Joueur vs IA</label>
+                        </div>
+                        <div class="form-check form-check-inline">
+                            <input class="form-check-input" type="radio" name="modeJeu" id="modeEvE" value="eve">
+                            <label class="form-check-label" for="modeEvE">IA vs IA</label>
+                        </div>
+                    </div>
+                    
+                    <div id="optionsIA" class="mb-3 d-none">
+                        <div class="form-group row justify-content-center">
+                            <label for="niveauIA" class="col-sm-4 col-form-label">Niveau de l'IA :</label>
+                            <div class="col-sm-4">
+                                <select id="niveauIA" class="form-select">
+                                    <option value="1">Facile</option>
+                                    <option value="2" selected>Moyen</option>
+                                    <option value="3">Difficile</option>
+                                    <option value="4">Expert</option>
+                                </select>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                
+                <div id="statutJeu" class="alert alert-info">
+                    Sélectionnez un mode de jeu et cliquez sur "Nouvelle Partie" pour commencer.
+                </div>
+                
+                <div class="historique">
+                    <h4>Historique des coups</h4>
+                    <div id="historiqueCoups" class="text-start p-2 border rounded" style="height: 150px; overflow-y: auto;">
+                        <!-- L'historique des coups sera ajouté ici par JavaScript -->
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Modal pour les paramètres de la partie -->
+<div class="modal fade" id="parametresPartie" tabindex="-1">
+    <div class="modal-dialog">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h5 class="modal-title">Nouvelle Partie</h5>
+                <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+            </div>
+            <div class="modal-body">
+                <div class="mb-3">
+                    <label for="couleurJoueur" class="form-label">Couleur du joueur :</label>
+                    <select id="couleurJoueur" class="form-select">
+                        <option value="blanc">Blanc (commence)</option>
+                        <option value="noir">Noir</option>
+                        <option value="aleatoire">Aléatoire</option>
+                    </select>
+                </div>
+                <div class="form-check form-switch mb-3">
+                    <input class="form-check-input" type="checkbox" id="priseObligatoire" checked>
+                    <label class="form-check-label" for="priseObligatoire">Prise obligatoire</label>
+                </div>
+                <div class="form-check form-switch mb-3">
+                    <input class="form-check-input" type="checkbox" id="dameVolante" checked>
+                    <label class="form-check-label" for="dameVolante">Dame volante</label>
+                </div>
+            </div>
+            <div class="modal-footer">
+                <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Annuler</button>
+                <button type="button" class="btn btn-primary" id="demarrerPartie">Démarrer</button>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Modal de fin de partie -->
+<div class="modal fade" id="finPartieModal" tabindex="-1">
+    <div class="modal-dialog">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h5 class="modal-title">Fin de la partie</h5>
+                <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+            </div>
+            <div class="modal-body" id="messageFinPartie">
+                <!-- Le message de fin de partie sera inséré ici -->
+            </div>
+            <div class="modal-footer">
+                <button type="button" class="btn btn-primary" data-bs-dismiss="modal">Fermer</button>
+                <button type="button" class="btn btn-success" id="rejouer">Rejouer</button>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block extra_css %}
+<style>
+    .game-board {
+        width: 100%;
+        max-width: 600px;
+        margin: 0 auto;
+        border: 2px solid #333;
+        box-shadow: 0 0 10px rgba(0, 0, 0, 0.5);
+    }
+    
+    .plateau {
+        width: 100%;
+        border-collapse: collapse;
+    }
+    
+    .plateau td {
+        position: relative;
+        width: 12.5%;
+        padding-bottom: 12.5%;
+        border: 1px solid #999;
+        cursor: pointer;
+    }
+    
+    .plateau .blanc {
+        background-color: #f0d9b5;
+    }
+    
+    .plateau .noir {
+        background-color: #b58863;
+    }
+    
+    .piece {
+        position: absolute;
+        top: 5%;
+        left: 5%;
+        width: 90%;
+        height: 90%;
+        border-radius: 50%;
+        box-shadow: 1px 1px 3px rgba(0, 0, 0, 0.5);
+        cursor: pointer;
+        transition: transform 0.2s;
+    }
+    
+    .piece:hover {
+        transform: scale(1.05);
+    }
+    
+    .piece.b {
+        background: #333;
+        border: 2px solid #000;
+    }
+    
+    .piece.n {
+        background: #fff;
+        border: 2px solid #eee;
+    }
+    
+    .piece.dame {
+        border: 2px solid gold;
+    }
+    
+    .selectionnee {
+        box-shadow: 0 0 10px 5px rgba(255, 215, 0, 0.7) !important;
+    }
+    
+    .coup-possible {
+        box-shadow: 0 0 10px 3px rgba(0, 200, 0, 0.7) !important;
+    }
+    
+    .coup-obligatoire {
+        box-shadow: 0 0 10px 3px rgba(255, 0, 0, 0.7) !important;
+    }
+    
+    #historiqueCoups {
+        background-color: #f8f9fa;
+    }
+    
+    .coup-historique {
+        padding: 2px 5px;
+        margin: 2px 0;
+        border-radius: 3px;
+    }
+    
+    .coup-historique:nth-child(odd) {
+        background-color: #e9ecef;
+    }
+    
+    .tour-actif {
+        font-weight: bold;
+        color: #0d6efd;
+    }
+</style>
+{% endblock %}
+
+{% block extra_js %}
+<script src="{% static 'js/jeu-local.js' %}"></script>
+{% endblock %}

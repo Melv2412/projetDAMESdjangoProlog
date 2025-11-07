@@ -1,0 +1,265 @@
+{% extends 'jeu/base.html' %}
+
+{% block title %}Mon Profil{% endblock %}
+
+{% block content %}
+<div class="row justify-content-center">
+    <div class="col-md-8">
+        <div class="card">
+            <div class="card-header">
+                <h2>Mon Profil</h2>
+            </div>
+            <div class="card-body">
+                <div class="row">
+                    <div class="col-md-4 text-center">
+                        <div class="mb-3">
+                            <img src="https://ui-avatars.com/api/?name={{ user.username }}&size=200" 
+                                 class="img-fluid rounded-circle border" 
+                                 alt="Avatar de {{ user.username }}">
+                        </div>
+                        <div class="mb-3">
+                            <button class="btn btn-outline-primary" id="changerAvatar">
+                                Changer d'avatar
+                            </button>
+                        </div>
+                    </div>
+                    
+                    <div class="col-md-8">
+                        <form id="formProfil">
+                            <div class="mb-3">
+                                <label for="username" class="form-label">Nom d'utilisateur</label>
+                                <input type="text" class="form-control" id="username" value="{{ user.username }}" disabled>
+                            </div>
+                            
+                            <div class="mb-3">
+                                <label for="email" class="form-label">Adresse email</label>
+                                <input type="email" class="form-control" id="email" value="{{ user.email }}">
+                            </div>
+                            
+                            <div class="mb-3">
+                                <label for="ancienPassword" class="form-label">Ancien mot de passe</label>
+                                <input type="password" class="form-control" id="ancienPassword" placeholder="Laissez vide pour ne pas changer">
+                            </div>
+                            
+                            <div class="mb-3">
+                                <label for="nouveauPassword" class="form-label">Nouveau mot de passe</label>
+                                <input type="password" class="form-control" id="nouveauPassword" placeholder="Laissez vide pour ne pas changer">
+                            </div>
+                            
+                            <div class="mb-3">
+                                <label for="confirmerPassword" class="form-label">Confirmer le nouveau mot de passe</label>
+                                <input type="password" class="form-control" id="confirmerPassword" placeholder="Laissez vide pour ne pas changer">
+                            </div>
+                            
+                            <div class="d-grid gap-2 d-md-flex justify-content-md-end">
+                                <button type="submit" class="btn btn-primary">Enregistrer les modifications</button>
+                            </div>
+                        </form>
+                    </div>
+                </div>
+                
+                <hr>
+                
+                <div class="row mt-4">
+                    <div class="col-12">
+                        <h3>Statistiques de jeu</h3>
+                        <div class="row text-center">
+                            <div class="col-md-4">
+                                <div class="card bg-light mb-3">
+                                    <div class="card-body">
+                                        <h5 class="card-title">Parties jouées</h5>
+                                        <p class="card-text display-6">{{ user.profiljoueur.total_parties }}</p>
+                                    </div>
+                                </div>
+                            </div>
+                            <div class="col-md-4">
+                                <div class="card bg-light mb-3">
+                                    <div class="card-body">
+                                        <h5 class="card-title">Victoires</h5>
+                                        <p class="card-text display-6 text-success">{{ user.profiljoueur.victoires }}</p>
+                                    </div>
+                                </div>
+                            </div>
+                            <div class="col-md-4">
+                                <div class="card bg-light mb-3">
+                                    <div class="card-body">
+                                        <h5 class="card-title">Défaites</h5>
+                                        <p class="card-text display-6 text-danger">{{ user.profiljoueur.defaites }}</p>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                        
+                        <div class="text-center mt-3">
+                            {% with total=user.profiljoueur.victoires|add:user.profiljoueur.defaites|add:user.profiljoueur.egalites %}
+                            {% if total > 0 %}
+                                <div class="progress" style="height: 30px;" role="progressbar" aria-label="Statistiques de victoires" aria-valuenow="{{ user.profiljoueur.victoires }}" aria-valuemin="0" aria-valuemax="{{ total }}">
+                                    <div class="progress-bar bg-success" 
+                                         style="width: {% widthratio user.profiljoueur.victoires total 100 %}%">
+                                        {{ user.profiljoueur.victoires }} victoires ({% widthratio user.profiljoueur.victoires total 100 %}%)
+                                    </div>
+                                </div>
+                                <div class="progress" style="height: 30px;" role="progressbar" aria-label="Statistiques de défaites" aria-valuenow="{{ user.profiljoueur.defaites }}" aria-valuemin="0" aria-valuemax="{{ total }}">
+                                    <div class="progress-bar bg-danger" 
+                                         style="width: {% widthratio user.profiljoueur.defaites total 100 %}%">
+                                        {{ user.profiljoueur.defaites }} défaites ({% widthratio user.profiljoueur.defaites total 100 %}%)
+                                    </div>
+                                </div>
+                                {% if user.profiljoueur.egalites > 0 %}
+                                <div class="progress" style="height: 30px;" role="progressbar" aria-label="Statistiques d'égalités" aria-valuenow="{{ user.profiljoueur.egalites }}" aria-valuemin="0" aria-valuemax="{{ total }}">
+                                    <div class="progress-bar bg-warning text-dark" 
+                                         style="width: {% widthratio user.profiljoueur.egalites total 100 %}%">
+                                        {{ user.profiljoueur.egalites }} égalités ({% widthratio user.profiljoueur.egalites total 100 %}%)
+                                    </div>
+                                </div>
+                                {% endif %}
+                            {% else %}
+                                <div class="progress-bar w-100 text-dark" style="background-color: #e9ecef;">
+                                    Aucune partie jouée
+                                </div>
+                            {% endif %}
+                            {% endwith %}
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                
+                <div class="row mt-4">
+                    <div class="col-12">
+                        <h3>Historique des parties récentes</h3>
+                        <div class="table-responsive">
+                            <table class="table table-hover">
+                                <thead>
+                                    <tr>
+                                        <th>Date</th>
+                                        <th>Adversaire</th>
+                                        <th>Résultat</th>
+                                        <th>Détails</th>
+                                    </tr>
+                                </thead>
+                                <tbody id="historiqueParties">
+                                    <!-- L'historique des parties sera chargé par JavaScript -->
+                                    <tr>
+                                        <td colspan="4" class="text-center">Chargement de l'historique...</td>
+                                    </tr>
+                                </tbody>
+                            </table>
+                        </div>
+                        <div class="text-end">
+                            <a href="#" class="btn btn-outline-primary">Voir tout l'historique</a>
+                        </div>
+                    </div>
+                </div>
+                
+                <div class="row mt-4">
+                    <div class="col-12">
+                        <div class="card border-danger">
+                            <div class="card-header bg-danger text-white">
+                                <h4 class="mb-0">Zone dangereuse</h4>
+                            </div>
+                            <div class="card-body">
+                                <h5 class="card-title">Supprimer mon compte</h5>
+                                <p class="card-text">
+                                    La suppression de votre compte est irréversible. Toutes vos données seront définitivement supprimées.
+                                </p>
+                                <button class="btn btn-danger" id="supprimerCompte">
+                                    Supprimer mon compte
+                                </button>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Modal de confirmation de suppression de compte -->
+<div class="modal fade" id="confirmationSuppression" tabindex="-1">
+    <div class="modal-dialog">
+        <div class="modal-content">
+            <div class="modal-header bg-danger text-white">
+                <h5 class="modal-title">Confirmer la suppression</h5>
+                <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal"></button>
+            </div>
+            <div class="modal-body">
+                <p>Êtes-vous sûr de vouloir supprimer définitivement votre compte ? Cette action est irréversible.</p>
+                <div class="form-check mb-3">
+                    <input class="form-check-input" type="checkbox" id="confirmerSuppression">
+                    <label class="form-check-label" for="confirmerSuppression">
+                        Je confirme vouloir supprimer mon compte et toutes mes données
+                    </label>
+                </div>
+                <div class="alert alert-warning">
+                    <strong>Attention !</strong> Toutes vos données seront perdues, y compris votre historique de parties et vos statistiques.
+                </div>
+            </div>
+            <div class="modal-footer">
+                <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Annuler</button>
+                <button type="button" class="btn btn-danger" id="confirmerSuppressionBtn" disabled>Supprimer définitivement</button>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block extra_css %}
+<style>
+    .progress {
+        overflow: visible;
+    }
+    
+    .progress-bar {
+        position: relative;
+        overflow: visible;
+        font-weight: 500;
+        line-height: 30px;
+    }
+    
+    .progress-bar:after {
+        content: "";
+        position: absolute;
+        right: -1px;
+        top: 0;
+        bottom: 0;
+        width: 1px;
+        background-color: #fff;
+    }
+    
+    .progress-bar:last-child:after {
+        display: none;
+    }
+    
+    .card {
+        margin-bottom: 1.5rem;
+        box-shadow: 0 0.125rem 0.25rem rgba(0, 0, 0, 0.075);
+    }
+    
+    .card-header {
+        font-weight: 600;
+    }
+    
+    .table th {
+        font-weight: 600;
+        background-color: #f8f9fa;
+    }
+    
+    .btn-outline-primary {
+        border-width: 2px;
+    }
+    
+    .img-fluid.rounded-circle {
+        max-width: 200px;
+        height: auto;
+    }
+    
+    .form-control:disabled {
+        background-color: #e9ecef;
+        opacity: 1;
+    }
+</style>
+{% endblock %}
+
+{% block extra_js %}
+<script src="{% static 'js/profil.js' %}"></script>
+{% endblock %}

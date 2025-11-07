@@ -1,0 +1,350 @@
+{% extends 'jeu/base.html' %}
+{% load static %}
+
+{% block title %}Règles du Jeu de Dames - Jeu de Dames{% endblock %}
+
+{% block content %}
+<div class="container py-5">
+    <div class="row justify-content-center">
+        <div class="col-lg-10">
+            <div class="card shadow">
+                <div class="card-header bg-primary text-white">
+                    <h1 class="h3 mb-0">Règles du Jeu de Dames</h1>
+                </div>
+                <div class="card-body">
+                    <div class="row">
+                        <div class="col-md-4">
+                            <div class="list-group mb-4" id="reglesMenu">
+                                <a class="list-group-item list-group-item-action active" href="#introduction">
+                                    <i class="bi bi-info-circle me-2"></i>Introduction
+                                </a>
+                                <a class="list-group-item list-group-item-action" href="#preparation">
+                                    <i class="bi bi-grid-3x3 me-2"></i>Préparation
+                                </a>
+                                <a class="list-group-item list-group-item-action" href="#deplacement">
+                                    <i class="bi bi-arrow-right-circle me-2"></i>Déplacement des pions
+                                </a>
+                                <a class="list-group-item list-group-item-action" href="#prise">
+                                    <i class="bi bi-x-circle me-2"></i>Prise des pions
+                                </a>
+                                <a class="list-group-item list-group-item-action" href="#dame">
+                                    <i class="bi bi-star-fill me-2"></i>La dame
+                                </a>
+                                <a class="list-group-item list-group-item-action" href="#fin">
+                                    <i class="bi bi-flag-fill me-2"></i>Fin de partie
+                                </a>
+                                <a class="list-group-item list-group-item-action" href="#variantes">
+                                    <i class="bi bi-collection me-2"></i>Variantes
+                                </a>
+                            </div>
+                            
+                            <div class="card mb-4">
+                                <div class="card-header bg-light">
+                                    <h5 class="mb-0">Astuces rapides</h5>
+                                </div>
+                                <div class="card-body p-3">
+                                    <ul class="list-unstyled">
+                                        <li class="mb-2">
+                                            <i class="bi bi-lightbulb text-warning me-2"></i>
+                                            Contrôlez le centre du plateau
+                                        </li>
+                                        <li class="mb-2">
+                                            <i class="bi bi-lightbulb text-warning me-2"></i>
+                                            Ne laissez pas vos pions isolés
+                                        </li>
+                                        <li class="mb-2">
+                                            <i class="bi bi-lightbulb text-warning me-2"></i>
+                                            Essayez de faire dame rapidement
+                                        </li>
+                                        <li>
+                                            <i class="bi bi-lightbulb text-warning me-2"></i>
+                                            Anticipez les coups de l'adversaire
+                                        </li>
+                                    </ul>
+                                </div>
+                            </div>
+                        </div>
+                        
+                        <div class="col-md-8">
+                            <div data-bs-spy="scroll" data-bs-target="#reglesMenu" data-bs-offset="0" class="scrollspy-regles" tabindex="0">
+                                <!-- Introduction -->
+                                <section id="introduction" class="mb-5">
+                                    <h2 class="h4 mb-3">Introduction</h2>
+                                    <p>Le jeu de dames est un jeu de stratégie pour deux joueurs qui se joue sur un plateau de 100 cases (10x10) avec 20 pions pour chaque joueur. L'objectif est de capturer ou de bloquer tous les pions de l'adversaire.</p>
+                                    <p>Ce jeu est une variante des dames internationales, également connue sous le nom de "dames polonaises".</p>
+                                </section>
+                                
+                                <!-- Préparation -->
+                                <section id="preparation" class="mb-5">
+                                    <h2 class="h4 mb-3">Préparation</h2>
+                                    <p>Le plateau de jeu est composé de 100 cases alternées, généralement blanches et noires. Seules les cases sombres sont utilisées pour le jeu.</p>
+                                    <ul>
+                                        <li>Chaque joueur dispose de 20 pions au début de la partie</li>
+                                        <li>Les pions sont placés sur les quatre premières rangées de chaque côté du plateau</li>
+                                        <li>Les pions se déplacent uniquement en diagonale vers l'avant</li>
+                                    </ul>
+                                    <div class="text-center my-4">
+                                        <img src="{% static 'img/plateau-initial.png' %}" alt="Position initiale du plateau" class="img-fluid rounded border">
+                                        <p class="text-muted small mt-2">Position initiale des pions sur le plateau</p>
+                                    </div>
+                                </section>
+                                
+                                <!-- Déplacement des pions -->
+                                <section id="deplacement" class="mb-5">
+                                    <h2 class="h4 mb-3">Déplacement des pions</h2>
+                                    <p>Les pions se déplacent d'une case en diagonale vers l'avant, uniquement sur les cases libres.</p>
+                                    <div class="row align-items-center mb-4">
+                                        <div class="col-md-6">
+                                            <img src="{% static 'img/deplacement-pion.png' %}" alt="Déplacement d'un pion" class="img-fluid rounded border">
+                                        </div>
+                                        <div class="col-md-6">
+                                            <p>Le pion blanc peut se déplacer vers l'une des deux cases marquées d'un point vert.</p>
+                                        </div>
+                                    </div>
+                                    <div class="alert alert-info">
+                                        <i class="bi bi-info-circle-fill me-2"></i>
+                                        Les pions ne peuvent pas reculer, sauf s'ils deviennent des dames.
+                                    </div>
+                                </section>
+                                
+                                <!-- Prise des pions -->
+                                <section id="prise" class="mb-5">
+                                    <h2 class="h4 mb-3">Prise des pions</h2>
+                                    <p>Un pion peut prendre un pion adverse en sautant par-dessus celui-ci pour atterrir sur une case vide située juste derrière, en diagonale.</p>
+                                    <div class="row align-items-center mb-4">
+                                        <div class="col-md-6">
+                                            <img src="{% static 'img/prise-pion.png' %}" alt="Prise d'un pion" class="img-fluid rounded border">
+                                        </div>
+                                        <div class="col-md-6">
+                                            <p>Le pion blanc peut prendre le pion noir en sautant par-dessus lui pour atterrir sur la case marquée d'un point vert.</p>
+                                            <p>Le pion noir est retiré du jeu.</p>
+                                        </div>
+                                    </div>
+                                    <h5 class="h6 mt-4">Prise multiple</h5>
+                                    <p>Si après une prise, le pion peut en prendre un autre, il doit obligatoirement continuer la rafle.</p>
+                                    <div class="alert alert-warning">
+                                        <i class="bi bi-exclamation-triangle-fill me-2"></i>
+                                        La prise est obligatoire si elle est possible. Si plusieurs prises sont possibles, le joueur peut choisir celle qu'il préfère.
+                                    </div>
+                                </section>
+                                
+                                <!-- La dame -->
+                                <section id="dame" class="mb-5">
+                                    <h2 class="h4 mb-3">La dame</h2>
+                                    <p>Lorsqu'un pion atteint la dernière rangée du plateau (la "ligne de dame"), il est promu en dame.</p>
+                                    <div class="row align-items-center mb-4">
+                                        <div class="col-md-6">
+                                            <img src="{% static 'img/promotion-dame.png' %}" alt="Promotion en dame" class="img-fluid rounded border">
+                                        </div>
+                                        <div class="col-md-6">
+                                            <p>La dame est représentée par un pion surmonté d'un autre pion de la même couleur.</p>
+                                            <p>Elle peut se déplacer d'autant de cases que souhaité en diagonale, vers l'avant ou l'arrière.</p>
+                                        </div>
+                                    </div>
+                                    <h5 class="h6 mt-4">Prise avec une dame</h5>
+                                    <p>Une dame peut prendre un pion adverse en sautant par-dessus celui-ci, à condition qu'il y ait une ou plusieurs cases libres derrière lui.</p>
+                                    <div class="alert alert-info">
+                                        <i class="bi bi-info-circle-fill me-2"></i>
+                                        Une dame peut effectuer plusieurs prises en un seul tour, comme un pion, en changeant de direction si nécessaire.
+                                    </div>
+                                </section>
+                                
+                                <!-- Fin de partie -->
+                                <section id="fin" class="mb-5">
+                                    <h2 class="h4 mb-3">Fin de partie</h2>
+                                    <p>La partie se termine dans les cas suivants :</p>
+                                    <ul>
+                                        <li>Un joueur n'a plus de pions ou ne peut plus jouer</li>
+                                        <li>Un joueur abandonne</li>
+                                        <li>La partie est nulle par accord mutuel</li>
+                                        <li>La même position se répète trois fois avec le même joueur devant jouer</li>
+                                        <li>Il y a 25 coups consécutifs sans prise ni déplacement de pion</li>
+                                    </ul>
+                                    <div class="alert alert-success">
+                                        <i class="bi bi-trophy-fill me-2"></i>
+                                        Le joueur qui parvient à capturer ou bloquer tous les pions adverses remporte la partie.
+                                    </div>
+                                </section>
+                                
+                                <!-- Variantes -->
+                                <section id="variantes">
+                                    <h2 class="h4 mb-3">Variantes</h2>
+                                    <p>Il existe plusieurs variantes du jeu de dames dans le monde :</p>
+                                    
+                                    <div class="accordion mb-4" id="variantesAccordion">
+                                        <div class="accordion-item">
+                                            <h3 class="accordion-header" id="headingOne">
+                                                <button class="accordion-button" type="button" data-bs-toggle="collapse" data-bs-target="#collapseOne" aria-expanded="true" aria-controls="collapseOne">
+                                                    Dames anglaises (Checkers)
+                                                </button>
+                                            </h3>
+                                            <div id="collapseOne" class="accordion-collapse collapse show" aria-labelledby="headingOne" data-bs-parent="#variantesAccordion">
+                                                <div class="accordion-body">
+                                                    <p>Se joue sur un plateau de 8x8 avec 12 pions par joueur. Les prises sont obligatoires, mais si plusieurs sont possibles, le joueur peut choisir.</p>
+                                                </div>
+                                            </div>
+                                        </div>
+                                        
+                                        <div class="accordion-item">
+                                            <h3 class="accordion-header" id="headingTwo">
+                                                <button class="accordion-button collapsed" type="button" data-bs-toggle="collapse" data-bs-target="#collapseTwo" aria-expanded="false" aria-controls="collapseTwo">
+                                                    Dames italiennes
+                                                </button>
+                                            </h3>
+                                            <div id="collapseTwo" class="accordion-collapse collapse" aria-labelledby="headingTwo" data-bs-parent="#variantesAccordion">
+                                                <div class="accordion-body">
+                                                    <p>Similaires aux dames anglaises, mais avec des règles de prise plus strictes. Si une prise est possible, le joueur doit prendre le plus grand nombre de pions possible.</p>
+                                                </div>
+                                            </div>
+                                        </div>
+                                        
+                                        <div class="accordion-item">
+                                            <h3 class="accordion-header" id="headingThree">
+                                                <button class="accordion-button collapsed" type="button" data-bs-toggle="collapse" data-bs-target="#collapseThree" aria-expanded="false" aria-controls="collapseThree">
+                                                    Dames brésiliennes
+                                                </button>
+                                            </h3>
+                                            <div id="collapseThree" class="accordion-collapse collapse" aria-labelledby="headingThree" data-bs-parent="#variantesAccordion">
+                                                <div class="accordion-body">
+                                                    <p>Se joue sur un plateau de 8x8 mais avec les règles des dames internationales. Chaque joueur commence avec 12 pions.</p>
+                                                </div>
+                                            </div>
+                                        </div>
+                                    </div>
+                                    
+                                    <div class="alert alert-info">
+                                        <i class="bi bi-info-circle-fill me-2"></i>
+                                        Cette plateforme utilise les règles des dames internationales (10x10), la variante la plus jouée dans le monde.
+                                    </div>
+                                </section>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                <div class="card-footer text-muted">
+                    <div class="d-flex justify-content-between align-items-center">
+                        <small>Dernière mise à jour : 07/11/2025</small>
+                        <a href="#top" class="btn btn-sm btn-outline-primary">
+                            <i class="bi bi-arrow-up-circle"></i> Retour en haut
+                        </a>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block scripts %}
+<script>
+document.addEventListener('DOMContentLoaded', function() {
+    // Activer le scrollspy
+    const scrollSpy = new bootstrap.ScrollSpy(document.body, {
+        target: '#reglesMenu',
+        offset: 100
+    });
+    
+    // Mettre à jour le menu actif lors du défilement
+    const sections = document.querySelectorAll('section[id]');
+    const navLinks = document.querySelectorAll('#reglesMenu a');
+    
+    window.addEventListener('scroll', function() {
+        let current = '';
+        
+        sections.forEach(section => {
+            const sectionTop = section.offsetTop - 150;
+            const sectionHeight = section.offsetHeight;
+            
+            if (pageYOffset >= sectionTop && pageYOffset < sectionTop + sectionHeight) {
+                current = '#' + section.getAttribute('id');
+            }
+        });
+        
+        navLinks.forEach(link => {
+            link.classList.remove('active');
+            if (link.getAttribute('href') === current) {
+                link.classList.add('active');
+            }
+        });
+    });
+    
+    // Animation douce pour les ancres
+    document.querySelectorAll('a[href^="#"]').forEach(anchor => {
+        anchor.addEventListener('click', function(e) {
+            e.preventDefault();
+            
+            const targetId = this.getAttribute('href');
+            if (targetId === '#') return;
+            
+            const targetElement = document.querySelector(targetId);
+            if (targetElement) {
+                window.scrollTo({
+                    top: targetElement.offsetTop - 80,
+                    behavior: 'smooth'
+                });
+                
+                // Mettre à jour l'URL sans recharger la page
+                history.pushState(null, null, targetId);
+            }
+        });
+    });
+});
+</script>
+
+<style>
+.scrollspy-regles {
+    position: relative;
+    height: calc(100vh - 200px);
+    overflow-y: auto;
+    padding-right: 15px;
+}
+
+/* Style pour les titres des sections */
+section {
+    padding: 20px 0;
+    border-bottom: 1px solid #eee;
+}
+
+section:last-child {
+    border-bottom: none;
+}
+
+/* Style pour le menu des règles */
+#reglesMenu {
+    position: sticky;
+    top: 20px;
+}
+
+#reglesMenu .list-group-item {
+    border: none;
+    border-radius: 0.25rem;
+    margin-bottom: 5px;
+    transition: all 0.3s ease;
+}
+
+#reglesMenu .list-group-item:hover {
+    background-color: #f8f9fa;
+}
+
+#reglesMenu .list-group-item.active {
+    background-color: #0d6efd;
+    border-color: #0d6efd;
+}
+
+/* Style pour les images */
+img {
+    max-width: 100%;
+    height: auto;
+}
+
+/* Style pour les alertes */
+.alert {
+    border-radius: 0.5rem;
+}
+
+/* Style pour l'en-tête */
+.card-header {
+    border-radius: 0.5rem 0.5rem 0 0 !important;
+}
+</style>
+{% endblock %}

@@ -1,0 +1,159 @@
+{% extends 'jeu/base.html' %}
+{% load static %}
+
+{% block title %}Accueil - Jeu de Dames{% endblock %}
+
+{% block extra_css %}
+<link rel="stylesheet" href="{% static 'css/accueil.css' %}">
+{% endblock %}
+
+{% block content %}
+<div class="container mt-5">
+    <div class="row justify-content-center">
+        <div class="col-md-8 text-center">
+            <h1 class="display-4 mb-4">Bienvenue sur le Jeu de Dames</h1>
+            <p class="lead mb-5">Jouez au jeu de dames en ligne ou contre l'ordinateur</p>
+            
+            <div class="row g-4">
+                <!-- Mode en ligne -->
+                <div class="col-md-6">
+                    <div class="card h-100 shadow-sm">
+                        <div class="card-body">
+                            <div class="d-flex justify-content-center mb-3">
+                                <div class="icon-circle bg-primary text-white">
+                                    <i class="bi bi-globe fs-1"></i>
+                                </div>
+                            </div>
+                            <h3 class="h4 mb-3">Jouer en ligne</h3>
+                            <p class="text-muted mb-4">Affrontez des joueurs du monde entier en temps réel.</p>
+                            <div class="d-grid gap-2">
+                                <a href="#" class="btn btn-primary btn-lg" id="btn-jouer-en-ligne">
+                                    <i class="bi bi-joystick me-2"></i>Jouer en ligne
+                                </a>
+                                <a href="#" class="btn btn-outline-secondary" id="btn-rejoindre-partie">
+                                    <i class="bi bi-box-arrow-in-right me-2"></i>Rejoindre une partie
+                                </a>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                
+                <!-- Mode hors ligne -->
+                <div class="col-md-6">
+                    <div class="card h-100 shadow-sm">
+                        <div class="card-body">
+                            <div class="d-flex justify-content-center mb-3">
+                                <div class="icon-circle bg-success text-white">
+                                    <i class="bi bi-laptop fs-1"></i>
+                                </div>
+                            </div>
+                            <h3 class="h4 mb-3">Jouer hors ligne</h3>
+                            <p class="text-muted mb-4">Jouez contre l'ordinateur ou en local avec un ami.</p>
+                            <div class="d-grid gap-2">
+                                <a href="{% url 'liste_parties_hors_ligne' %}" class="btn btn-success btn-lg" id="btn-jouer-hors-ligne">
+                                    <i class="bi bi-controller me-2"></i>Jouer hors ligne
+                                </a>
+                                <a href="#" class="btn btn-outline-secondary" id="btn-regles">
+                                    <i class="bi bi-book me-2"></i>Voir les règles
+                                </a>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            
+            <div class="row mt-5">
+                <div class="col-12">
+                    <div class="card shadow-sm">
+                        <div class="card-body">
+                            <h2 class="h4 mb-4">Comment jouer ?</h2>
+                            <div class="row g-4">
+                                <div class="col-md-4">
+                                    <div class="d-flex">
+                                        <div class="me-3 text-primary">
+                                            <i class="bi bi-1-circle-fill fs-2"></i>
+                                        </div>
+                                        <div>
+                                            <h4 class="h5">Inscrivez-vous</h4>
+                                            <p class="text-muted mb-0">Créez un compte pour sauvegarder vos parties et accéder au classement.</p>
+                                        </div>
+                                    </div>
+                                </div>
+                                <div class="col-md-4">
+                                    <div class="d-flex">
+                                        <div class="me-3 text-primary">
+                                            <i class="bi bi-2-circle-fill fs-2"></i>
+                                        </div>
+                                        <div>
+                                            <h4 class="h5">Choisissez un mode</h4>
+                                            <p class="text-muted mb-0">Jouez en ligne contre d'autres joueurs ou en mode hors ligne contre l'IA.</p>
+                                        </div>
+                                    </div>
+                                </div>
+                                <div class="col-md-4">
+                                    <div class="d-flex">
+                                        <div class="me-3 text-primary">
+                                            <i class="bi bi-3-circle-fill fs-2"></i>
+                                        </div>
+                                        <div>
+                                            <h4 class="h5">Améliorez-vous</h4>
+                                            <p class="text-muted mb-0">Consultez vos statistiques et progressez dans le classement.</p>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+document.addEventListener('DOMContentLoaded', function() {
+    // Gestion des boutons
+    const btnJouerEnLigne = document.getElementById('btn-jouer-en-ligne');
+    const btnRejoindrePartie = document.getElementById('btn-rejoindre-partie');
+    const btnRegles = document.getElementById('btn-regles');
+    
+    // Vérifier si l'utilisateur est connecté
+    const isAuthenticated = {{ request.user.is_authenticated|yesno:"true,false" }};
+    
+    // Redirection pour le mode en ligne
+    if (btnJouerEnLigne) {
+        btnJouerEnLigne.addEventListener('click', function(e) {
+            if (!isAuthenticated) {
+                e.preventDefault();
+                window.location.href = "{% url 'connexion' %}?next={% url 'creer_partie' %}";
+            }
+        });
+    }
+    
+    // Redirection pour rejoindre une partie
+    if (btnRejoindrePartie) {
+        btnRejoindrePartie.addEventListener('click', function(e) {
+            if (!isAuthenticated) {
+                e.preventDefault();
+                window.location.href = "{% url 'connexion' %}";
+            } else {
+                // Afficher une boîte de dialogue pour saisir le code de la partie
+                const codePartie = prompt("Entrez le code de la partie :");
+                if (codePartie) {
+                    window.location.href = `/partie/rejoindre/${codePartie}/`;
+                }
+            }
+        });
+    }
+    
+    // Redirection vers les règles
+    if (btnRegles) {
+        btnRegles.addEventListener('click', function(e) {
+            window.location.href = "{% url 'regles' %}";
+        });
+    }
+});
+</script>
+{% endblock %}

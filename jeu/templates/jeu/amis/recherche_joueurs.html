@@ -1,0 +1,205 @@
+{% extends 'jeu/amis/base_amis.html' %}
+{% load static %}
+
+{% block title %}Rechercher des joueurs - Jeu de Dames{% endblock %}
+
+{% block extra_js %}
+<script>
+document.addEventListener('DOMContentLoaded', function() {
+    const searchInput = document.getElementById('searchInput');
+    const searchResults = document.getElementById('searchResults');
+    let searchTimeout;
+
+    searchInput.addEventListener('input', function() {
+        const query = this.value.trim();
+        
+        // Effacer les résultats précédents
+        searchResults.innerHTML = '<div class="text-center py-4"><div class="spinner-border text-primary" role="status"><span class="visually-hidden">Chargement...</span></div></div>';
+        
+        // Annuler la recherche précédente si elle est toujours en cours
+        if (searchTimeout) {
+            clearTimeout(searchTimeout);
+        }
+        
+        // Démarrer une nouvelle recherche après un délai
+        searchTimeout = setTimeout(() => {
+            if (query.length >= 3) {
+                fetch(`/api/amis/joueurs/rechercher/?q=${encodeURIComponent(query)}`, {
+                    headers: {
+                        'Accept': 'application/json',
+                        'X-Requested-With': 'XMLHttpRequest',
+                    },
+                    credentials: 'same-origin'
+                })
+                .then(response => response.json())
+                .then(data => {
+                    updateSearchResults(data);
+                })
+                .catch(error => {
+                    console.error('Erreur lors de la recherche:', error);
+                    searchResults.innerHTML = '<div class="alert alert-danger">Une erreur est survenue lors de la recherche.</div>';
+                });
+            } else if (query.length === 0) {
+                searchResults.innerHTML = '<div class="text-center py-4"><i class="bi bi-search text-muted display-6 mb-3"></i><p class="text-muted">Recherchez des joueurs par leur nom d\'utilisateur</p></div>';
+            } else {
+                searchResults.innerHTML = '<div class="text-center py-4"><i class="bi bi-exclamation-triangle text-warning"></i><p class="text-muted">Veuillez saisir au moins 3 caractères</p></div>';
+            }
+        }, 500);
+    });
+
+    function updateSearchResults(users) {
+        if (users.length === 0) {
+            searchResults.innerHTML = `
+                <div class="text-center py-4">
+                    <i class="bi bi-emoji-frown text-muted display-6 mb-3"></i>
+                    <p class="text-muted">Aucun joueur trouvé pour votre recherche</p>
+                </div>`;
+            return;
+        }
+
+        let html = '<div class="list-group">';
+        
+        users.forEach(user => {
+            const isFriend = user.est_ami;
+            const hasPendingRequest = user.demande_en_attente;
+            
+            html += `
+            <div class="list-group-item list-group-item-action">
+                <div class="d-flex align-items-center">
+                    <img src="${user.avatar_url || '/static/img/default-avatar.png'}" 
+                         alt="${user.username}" 
+                         class="rounded-circle me-3" 
+                         width="50" 
+                         height="50">
+                    <div class="flex-grow-1">
+                        <h6 class="mb-0">${user.username}</h6>
+                        <small class="text-muted">Membre depuis ${new Date(user.date_joined).toLocaleDateString('fr-FR')}</small>
+                    </div>
+                    <div class="btn-group">
+                        ${isFriend ? `
+                            <span class="btn btn-sm btn-outline-success" disabled>
+                                <i class="bi bi-check-lg me-1"></i> Ami
+                            </span>
+                            <a href="#" class="btn btn-sm btn-outline-danger" 
+                               data-bs-toggle="modal" data-bs-target="#supprimerAmiModal${user.id}"
+                               title="Supprimer de mes amis">
+                                <i class="bi bi-person-dash"></i>
+                            </a>
+                        ` : hasPendingRequest ? `
+                            <span class="btn btn-sm btn-outline-secondary" disabled>
+                                <i class="bi bi-hourglass-split me-1"></i> En attente
+                            </span>
+                        ` : `
+                            <button class="btn btn-sm btn-primary ajouter-ami" 
+                                    data-user-id="${user.id}"
+                                    title="Ajouter en ami">
+                                <i class="bi bi-person-plus me-1"></i> Ajouter
+                            </button>
+                        `}
+                        <a href="/profil/${user.username}/" class="btn btn-sm btn-outline-info" title="Voir le profil">
+                            <i class="bi bi-person-lines-fill"></i>
+                        </a>
+                    </div>
+                </div>
+            </div>
+            `;
+        });
+        
+        html += '</div>';
+        searchResults.innerHTML = html;
+        
+        // Ajouter les gestionnaires d'événements pour les boutons d'ajout d'ami
+        document.querySelectorAll('.ajouter-ami').forEach(button => {
+            button.addEventListener('click', function() {
+                const userId = this.dataset.userId;
+                envoyerDemandeAmi(userId, this);
+            });
+        });
+    }
+    
+    function envoyerDemandeAmi(userId, button) {
+        const originalHtml = button.innerHTML;
+        button.disabled = true;
+        button.innerHTML = '<span class="spinner-border spinner-border-sm" role="status" aria-hidden="true"></span>';
+        
+        fetch('/api/amis/demander/', {
+            method: 'POST',
+            headers: {
+                'Content-Type': 'application/json',
+                'X-CSRFToken': getCookie('csrftoken'),
+                'X-Requested-With': 'XMLHttpRequest'
+            },
+            body: JSON.stringify({ destinataire: userId }),
+            credentials: 'same-origin'
+        })
+        .then(response => response.json())
+        .then(data => {
+            if (data.success) {
+                // Mettre à jour l'interface utilisateur
+                const parentDiv = button.closest('.btn-group');
+                parentDiv.innerHTML = `
+                    <span class="btn btn-sm btn-outline-secondary" disabled>
+                        <i class="bi bi-hourglass-split me-1"></i> En attente
+                    </span>
+                    <a href="/profil/${data.destinataire_username}/" class="btn btn-sm btn-outline-info" title="Voir le profil">
+                        <i class="bi bi-person-lines-fill"></i>
+                    </a>
+                `;
+            } else {
+                throw new Error(data.error || 'Une erreur est survenue');
+            }
+        })
+        .catch(error => {
+            console.error('Erreur:', error);
+            button.innerHTML = originalHtml;
+            button.disabled = false;
+            alert('Erreur lors de l\'envoi de la demande: ' + error.message);
+        });
+    }
+    
+    // Fonction utilitaire pour récupérer le cookie CSRF
+    function getCookie(name) {
+        let cookieValue = null;
+        if (document.cookie && document.cookie !== '') {
+            const cookies = document.cookie.split(';');
+            for (let i = 0; i < cookies.length; i++) {
+                const cookie = cookies[i].trim();
+                if (cookie.substring(0, name.length + 1) === (name + '=')) {
+                    cookieValue = decodeURIComponent(cookie.substring(name.length + 1));
+                    break;
+                }
+            }
+        }
+        return cookieValue;
+    }
+});
+</script>
+{% endblock %}
+
+{% block amis_content %}
+<div class="card">
+    <div class="card-header bg-primary text-white">
+        <h5 class="mb-0">Rechercher des joueurs</h5>
+    </div>
+    <div class="card-body">
+        <div class="mb-4">
+            <div class="input-group">
+                <span class="input-group-text"><i class="bi bi-search"></i></span>
+                <input type="text" 
+                       class="form-control form-control-lg" 
+                       id="searchInput" 
+                       placeholder="Rechercher un joueur par son nom d'utilisateur..."
+                       autocomplete="off">
+            </div>
+            <div class="form-text">Saisissez au moins 3 caractères pour commencer la recherche</div>
+        </div>
+        
+        <div id="searchResults">
+            <div class="text-center py-4">
+                <i class="bi bi-search text-muted display-6 mb-3"></i>
+                <p class="text-muted">Recherchez des joueurs par leur nom d'utilisateur</p>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
